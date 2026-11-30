@@ -1,35 +1,44 @@
 
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class PlayerController : MonoBehaviour
 {
-    [Header("이동 설정")]
+    [Header("타일 이동 설정")]
+    public Grid grid;
     public float moveSpeed = 4f;
 
-    [Header("충돌 설정")]
-    public LayerMask obstacleLayer;
-
-    [SerializeField]
-    private Vector2 collisionSize = new Vector2(0.6f, 0.6f);
-
-    [SerializeField]
-    private Vector2 collisionOffset = Vector2.zero;
-
-    [SerializeField]
-    private float collisionMargin = 0.02f;
+    [Header("타일 충돌 설정")]
+    public Tilemap obstacleTilemap;
 
     [Header("애니메이션 설정")]
     public Animator animator;
 
     private bool isMoving = false;
-
     private Vector2 facingDirection = Vector2.down;
 
     public Vector2 FacingDirection => facingDirection;
 
     private void Start()
     {
+        if (grid == null || obstacleTilemap == null)
+        {
+            Debug.LogError(
+                "PlayerController: Grid 또는 Obstacle Tilemap이 연결되지 않았습니다."
+            );
+
+            enabled = false;
+            return;
+        }
+
+        // 플레이어 시작 위치를 타일 중심에 정렬
+        Vector3Int startCell =
+            grid.WorldToCell(transform.position);
+
+        transform.position =
+            grid.GetCellCenterWorld(startCell);
+
         PlayAnimation(false);
     }
 
@@ -38,102 +47,48 @@ public class PlayerController : MonoBehaviour
         if (isMoving)
             return;
 
-        Vector2 input = Vector2.zero;
+        Vector2Int direction = Vector2Int.zero;
 
         if (Input.GetKey(KeyCode.UpArrow))
-            input = Vector2.up;
+            direction = Vector2Int.up;
         else if (Input.GetKey(KeyCode.DownArrow))
-            input = Vector2.down;
+            direction = Vector2Int.down;
         else if (Input.GetKey(KeyCode.LeftArrow))
-            input = Vector2.left;
+            direction = Vector2Int.left;
         else if (Input.GetKey(KeyCode.RightArrow))
-            input = Vector2.right;
+            direction = Vector2Int.right;
 
-        if (input == Vector2.zero)
+        if (direction == Vector2Int.zero)
             return;
 
-        // 이동할 수 없어도 바라보는 방향 변경
-        facingDirection = input;
+        facingDirection = direction;
 
-        Vector3 targetPosition =
-            transform.position + (Vector3)input;
+        // 현재 플레이어의 타일 좌표
+        Vector3Int currentCell =
+            grid.WorldToCell(transform.position);
 
-        if (!IsBlocked(input))
+        // 다음에 이동할 타일 좌표
+        Vector3Int nextCell = currentCell +
+            new Vector3Int(direction.x, direction.y, 0);
+
+        // 다음 타일에 장애물이 있는지 검사
+        if (obstacleTilemap.HasTile(nextCell))
         {
-            StartCoroutine(Move(targetPosition));
-        }
-        else
-        {
+            // 벽을 바라보되 이동하지 않음
             PlayAnimation(false);
-        }
-    }
-
-    // 이동 경로 전체의 장애물 검사
-
-
-    private bool IsBlocked(Vector2 direction)
-    {
-        Vector2 targetPosition =
-            (Vector2)transform.position
-            + direction
-            + collisionOffset;
-
-        Collider2D obstacle = Physics2D.OverlapBox(
-            targetPosition,
-            collisionSize,
-            0f,
-            obstacleLayer
-        );
-
-        if (obstacle != null)
-        {
-            Debug.Log(
-                "이동 차단 | 방향: " + direction +
-                " | 장애물: " + obstacle.name +
-                " | 위치: " + obstacle.transform.position
-            );
-
-            return true;
+            return;
         }
 
-        return false;
+        // 장애물이 없으면 다음 타일로 이동
+        Vector3 targetPosition =
+            grid.GetCellCenterWorld(nextCell);
+
+        StartCoroutine(Move(targetPosition));
     }
-
-
-    //private bool IsBlocked(Vector2 direction)
-    //{
-    //    Vector2 origin =
-    //        (Vector2)transform.position + collisionOffset;
-
-    //    // 현재 위치에서 이미 장애물과 겹치는지 확인
-    //    Collider2D overlap = Physics2D.OverlapBox(
-    //        origin,
-    //        collisionSize,
-    //        0f,
-    //        obstacleLayer
-    //    );
-
-    //    if (overlap != null)
-    //        return true;
-
-    //    // 다음 타일까지 이동하는 경로 검사
-    //    RaycastHit2D hit = Physics2D.BoxCast(
-    //        origin,
-    //        collisionSize,
-    //        0f,
-    //        direction,
-    //        1f + collisionMargin,
-    //        obstacleLayer
-    //    );
-
-    //    return hit.collider != null;
-    //    return false;
-    //}
 
     private IEnumerator Move(Vector3 targetPosition)
     {
         isMoving = true;
-
         PlayAnimation(true);
 
         while ((transform.position - targetPosition).sqrMagnitude
@@ -151,7 +106,6 @@ public class PlayerController : MonoBehaviour
         transform.position = targetPosition;
 
         isMoving = false;
-
         PlayAnimation(false);
     }
 
@@ -174,23 +128,5 @@ public class PlayerController : MonoBehaviour
             : "Player_Idle_" + direction;
 
         animator.Play(stateName, 0, 0f);
-    }
-
-    // Scene 화면에서 플레이어 충돌 영역 표시
-    private void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.green;
-
-        Vector3 center =
-            transform.position + (Vector3)collisionOffset;
-
-        Gizmos.DrawWireCube(
-            center,
-            new Vector3(
-                collisionSize.x,
-                collisionSize.y,
-                0f
-            )
-        );
     }
 }

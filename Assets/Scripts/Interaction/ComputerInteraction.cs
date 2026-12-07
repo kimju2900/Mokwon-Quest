@@ -1,22 +1,22 @@
-
+ï»¿
 using UnityEngine;
 
 public class ComputerInteraction : MonoBehaviour, IInteractable
 {
-    [Header("»óÈ£ÀÛ¿ë ¼³Á¤")]
-    public string objectName = "ÄÄÇ»ÅÍ";
+    [Header("ìƒí˜¸ì‘ìš© ì„¤ì •")]
+    public string objectName = "ì»´í“¨í„°";
 
     private InteractionManager interactionManager;
 
     private void Start()
     {
         interactionManager =
-            FindFirstObjectByType<InteractionManager>();
+            FindAnyObjectByType<InteractionManager>();
 
         if (interactionManager == null)
         {
             Debug.LogError(
-                "ComputerInteraction: InteractionManager¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù."
+                "ComputerInteraction: InteractionManagerë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤."
             );
             return;
         }
@@ -35,7 +35,7 @@ public class ComputerInteraction : MonoBehaviour, IInteractable
     public void Interact()
     {
         Debug.Log(
-            $"[»óÈ£ÀÛ¿ë] {objectName}¿¡ »óÈ£ÀÛ¿ë."
+            $"[ìƒí˜¸ì‘ìš©] {objectName}ì— ìƒí˜¸ì‘ìš©."
         );
     }
 }

@@ -1,15 +1,15 @@
-
+ï»¿
 using UnityEngine;
 
 public class CameraFollow : MonoBehaviour
 {
-    [Header("ÃßÀû ´ë»ó")]
+    [Header("ì¶”ì  ëŒ€ìƒ")]
     public Transform target;
 
-    [Header("Ä«¸Ş¶ó ÀÌµ¿ ¼³Á¤")]
+    [Header("ì¹´ë©”ë¼ ì´ë™ ì„¤ì •")]
     public float smoothSpeed = 5f;
 
-    [Header("Ä«¸Ş¶ó À§Ä¡ º¸Á¤")]
+    [Header("ì¹´ë©”ë¼ ìœ„ì¹˜ ë³´ì •")]
     public Vector2 offset = Vector2.zero;
 
     private float cameraZ;
@@ -21,14 +21,14 @@ public class CameraFollow : MonoBehaviour
         if (target == null)
         {
             Debug.LogError(
-                "CameraFollow: ÃßÀû ´ë»óÀÌ ¿¬°áµÇÁö ¾Ê¾Ò½À´Ï´Ù."
+                "CameraFollow: ì¶”ì  ëŒ€ìƒì´ ì—°ê²°ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤."
             );
 
             enabled = false;
             return;
         }
 
-        // ½ÃÀÛÇÒ ¶§ ÇÃ·¹ÀÌ¾î À§Ä¡·Î Ä«¸Ş¶ó Á¤·Ä
+        // ì‹œì‘í•  ë•Œ í”Œë ˆì´ì–´ ìœ„ì¹˜ë¡œ ì¹´ë©”ë¼ ì •ë ¬
         transform.position = new Vector3(
             target.position.x + offset.x,
             target.position.y + offset.y,
@@ -47,7 +47,7 @@ public class CameraFollow : MonoBehaviour
             cameraZ
         );
 
-        // ÇÁ·¹ÀÓ ¼Óµµ¿¡ ¿µÇâÀ» Àû°Ô ¹Ş´Â ºÎµå·¯¿î ÃßÀû
+        // í”„ë ˆì„ ì†ë„ì— ì˜í–¥ì„ ì ê²Œ ë°›ëŠ” ë¶€ë“œëŸ¬ìš´ ì¶”ì 
         float t = 1f - Mathf.Exp(-smoothSpeed * Time.deltaTime);
 
         transform.position = Vector3.Lerp(

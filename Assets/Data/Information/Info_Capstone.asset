@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c899b25f61154d45849d129aa34491b, type: 3}
+  m_Name: Info_Capstone
+  m_EditorClassIdentifier: Assembly-CSharp::InformationData
+  objectID: D337_Capstone
+  roomID: D423
+  floor: 4
+  objectType: "\uD504\uB85C\uC81D\uD2B8 \uC790\uB8CC"
+  title: "\uCEA1\uC2A4\uD1A4\uB514\uC790\uC778"
+  description: "\uD559\uC0DD\uB4E4\uC774 \uC81C\uC791\uD55C \uD504\uB85C\uC81D\uD2B8 \uACB0\uACFC\uBB3C\uC774 \uB193\uC5EC \uC788\uB2E4. \uC804\uACF5 \uC9C0\uC2DD\uC744 \uD65C\uC6A9\uD558\uC5EC \uC2E4\uC81C \uBB38\uC81C\uB97C \uD574\uACB0\uD558\uACE0 \uD300\uC6D0\uACFC \uD611\uB825\uD558\uC5EC \uACB0\uACFC\uBB3C\uC744 \uC644\uC131\uD558\uB294 \uACBD\uD5D8\uC744 \uC313\uC744 \uC218 \uC788\uB2E4."
+  category: "\uC804\uACF5 \uACFC\uBAA9"
+  icon: {fileID: 21300000, guid: d08758f97b7f67c40a34562a7366d44f, type: 3}
+  isRequired: 1

@@ -6,8 +6,23 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
+    path: Assets/Scenes/MainMenu.unity
+    guid: 8717bf9643467334faa1756c4e4c43ba
+  - enabled: 1
+    path: Assets/Scenes/NameEntry.unity
+    guid: 7f71c10f8d18ae7409feb3458a76aec5
+  - enabled: 1
+    path: Assets/Scenes/Intro.unity
+    guid: 50b75b4a16d0c774ab5a6e08315f8cad
+  - enabled: 1
+    path: Assets/Scenes/Floor3.unity
+    guid: d27eb083994bc384799e8be3c370c54a
+  - enabled: 1
+    path: Assets/Scenes/Floor4.unity
+    guid: a22f25629d8ad7149aed0e1d9c7a9a65
+  - enabled: 1
+    path: Assets/Scenes/Quiz.unity
+    guid: b3db30b9bce93234fb5e20d70f059591
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

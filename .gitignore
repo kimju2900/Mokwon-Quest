@@ -73,3 +73,15 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Unity VCS (Plastic SCM) - not used, GitHub is the VCS
+.plastic/
+
+# Unity upgrade logs
+UpgradeLog*.htm
+
+# Claude 작업 중 만든 수정 전 백업 이미지 (버전 관리 불필요)
+/Backup/
+
+# Plastic SCM 설정 파일
+ignore.conf

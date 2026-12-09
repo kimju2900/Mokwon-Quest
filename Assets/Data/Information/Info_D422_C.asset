@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Info_D422_C
   m_EditorClassIdentifier: Assembly-CSharp::InformationData
   objectID: D422_C
-  roomID: D422
+  roomID: D424
   floor: 4
   objectType: "\uCEF4\uD4E8\uD130"
   title: "C\uD504\uB85C\uADF8\uB798\uBC0D"

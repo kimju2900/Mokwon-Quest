@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -18,7 +18,12 @@ public static class MokwonBuildSetup
         "Assets/Scenes/NameEntry.unity",
         "Assets/Scenes/Intro.unity",
         "Assets/Scenes/Floor3.unity",
+        "Assets/Scenes/D337.unity",
         "Assets/Scenes/Floor4.unity",
+        "Assets/Scenes/D422.unity",
+        "Assets/Scenes/D423.unity",
+        "Assets/Scenes/D424.unity",
+        "Assets/Scenes/D432.unity",
         "Assets/Scenes/Quiz.unity"
     };
 

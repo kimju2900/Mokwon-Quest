@@ -220,6 +220,7 @@ MonoBehaviour:
   bodyTopNoName: 60
   bodyBottomMargin: 45
   nextIcon: {fileID: 737301702}
+  choiceBox: {fileID: 0}
   charsPerSecond: 32
 --- !u!1 &593490888
 GameObject:
@@ -938,6 +939,22 @@ MonoBehaviour:
       portrait: {fileID: 0}
     - speaker: 
       text: "\uC800 \uAC74\uBB3C\uC774 \uC624\uB298 \uB458\uB7EC\uBCFC \uACF5\uD559\uAD00\uC774\uB2E4."
+      portrait: {fileID: 0}
+  - background: {fileID: 21300000, guid: 6b4314d5c8c1e314d8b8939eb615366a, type: 3}
+    panFrom: -0.2
+    panTo: 0.5
+    panDuration: 9
+    zoomFrom: 1
+    zoomTo: 1.06
+    lines:
+    - speaker: 
+      text: "\uACF5\uD559\uAD00 \uC815\uBB38\uC744 \uC9C0\uB098 \uAC74\uBB3C \uC548\uC73C\uB85C \uB4E4\uC5B4\uC130\uB2E4."
+      portrait: {fileID: 0}
+    - speaker: 
+      text: "\uCEF4\uD4E8\uD130\uC735\uD569\uD559\uBD80 \uAD50\uC218\uB2D8\uC740 3\uCE35 D337\uD638\uC5D0 \uACC4\uC2E0\uB2E4\uACE0 \uD55C\uB2E4."
+      portrait: {fileID: 0}
+    - speaker: '{name}'
+      text: "\uBA3C\uC800 \uAD50\uC218\uB2D8\uC744 \uB9CC\uB098 \uBCF4\uC790!"
       portrait: {fileID: 0}
   nextScene: Floor3
   dialogue: {fileID: 439537436}

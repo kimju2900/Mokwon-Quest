@@ -7,9 +7,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
-// Mokwon > 8. Build Floor Scenes (Floor4, Floor3)
-// ClassroomTest 씬을 복사해 4층/3층 테스트 씬을 만든다. 3층은 교수 NPC 강의실, 4층은 정보 수집 층이다. (플레이어, 카메라, 정보창, ESC 메뉴 유지)
-// 복도 구조는 임시이며, 도안이 오면 아래 상수·배치 값만 바꿔 다시 실행하면 된다.
+// Mokwon > 8. Build Floor Scenes (복도 + 방)
+// ClassroomTest 씬을 복사해 복도(Floor3, Floor4)와 방(D337, D422, D423, D424, D432) 씬을 만든다.
+// 3층 복도 → D337(교수 NPC), 4층 복도 → D424(컴퓨터)·D423(캡스톤 책) 정보 수집, D422·D432는 정보 없는 방. 방과 복도는 문(StairPortal)으로 이동한다.
+// 배치는 임시이며, 구상도가 오면 아래 BuildCorridor / BuildRoom* 의 좌표만 바꿔 다시 실행하면 된다.
 public static class MokwonFloorBuilder
 {
     const string SourceScene = "Assets/Scenes/ClassroomTest.unity";
@@ -17,7 +18,7 @@ public static class MokwonFloorBuilder
     const string TileFolder = "Assets/Tiles/Classroom96";
     const string DataFolder = "Assets/Data/Information";
 
-    const int MinX = -1, MaxX = 28, MinY = -1, MaxY = 13;
+    const int MinX = -1, MaxX = 46, MinY = -1, MaxY = 15;
 
     class Ctx
     {
@@ -28,7 +29,7 @@ public static class MokwonFloorBuilder
         public TMP_FontAsset font;
     }
 
-    [MenuItem("Mokwon/8. Build Floor Scenes (Floor4, Floor3)")]
+    [MenuItem("Mokwon/8. Build Floor Scenes (Corridors + Rooms)")]
     static void BuildAll()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
@@ -51,7 +52,10 @@ public static class MokwonFloorBuilder
             "laptop_96", "laptop_96_highlight", "book_96", "book_96_highlight", "backpack_96", "backpack_96_highlight",
             "whiteboard_288x192", "whiteboard_288x192_highlight", "wall_monitor_192x120",
             "lab_screen_blue_192x120", "lab_podium_96", "lab_locker_96", "lab_glass_cabinet_96", "lab_clock_96",
-            "npc_professor_96"
+            "npc_professor_96", "room_sign_d424_48x96", "room_sign_d432_48x96", "room_sign_d431_48x96", "room_sign_d430_48x96", "room_sign_d429_48x96", "room_sign_d428_48x96", "sofa_green_96", "sofa_blue_96", "sofa_green_192x96", "sofa_blue_192x96", "lounge_counter_96", "glass_door_96", "lab_locker_96x144", "lab_glass_cabinet_96x144", "lab_podium_96x120",
+            "door_brown_96", "door_brown_96_highlight", "room_sign_d337_48x96", "room_sign_d422_48x96", "room_sign_d423_48x96",
+            "locker_wood_96", "poster_panel_96x192", "poster_panel_96x192_highlight",
+            "notice_board_192x96", "notice_board_192x96_highlight", "water_purifier_96", "brochure_rack_96"
         };
 
         foreach (string n in need)
@@ -69,18 +73,24 @@ public static class MokwonFloorBuilder
         Directory(TileFolder);
         CreateBannerData();
         MoveCapstoneToFloor4();
+        UpdateInfoRooms();
 
-        Build("Floor4", true);
-        Build("Floor3", false);
+        BuildScene("D337", BuildRoomD337);
+        BuildScene("D422", BuildRoomD422);
+        BuildScene("D423", BuildRoomD423);
+        BuildScene("D424", BuildRoomD424);
+        BuildScene("D432", BuildRoomD432);
+        BuildScene("Floor4", (c, p) => BuildCorridor(c, p, true));
+        BuildScene("Floor3", (c, p) => BuildCorridor(c, p, false));
         RegisterBuildScenes();
 
         AssetDatabase.SaveAssets();
-        Debug.Log("[Mokwon] Floor4, Floor3 씬을 만들었습니다. 열려 있는 씬은 Floor3입니다.");
+        Debug.Log("[Mokwon] 복도(Floor3, Floor4)와 방(D337, D422, D423, D424, D432) 씬을 만들었습니다. 열려 있는 씬은 Floor3입니다.");
     }
 
     // ───────────── 씬 생성 ─────────────
 
-    static void Build(string sceneName, bool floor4)
+    static void BuildScene(string sceneName, System.Action<Ctx, PlayerController> fill)
     {
         string path = "Assets/Scenes/" + sceneName + ".unity";
 
@@ -133,8 +143,7 @@ public static class MokwonFloorBuilder
         c.font = FindFont();
         c.root = new GameObject("FloorObjects").transform;
 
-        if (floor4) BuildFloor4(c, player);
-        else BuildFloor3(c, player);
+        fill(c, player);
 
         MokwonStartFlowBuilder.EnsureDialogueBox();
         CreateObjectiveHud(c);
@@ -144,86 +153,335 @@ public static class MokwonFloorBuilder
         EditorSceneManager.SaveScene(scene);
     }
 
-    // ───────────── 4층: 복도 + D422 + D423 ─────────────
-    static void BuildFloor4(Ctx c, PlayerController player)
+    // ───────────── 복도 (3층 / 4층) ─────────────
+    // 구상도 기준: 가로 복도(3칸 폭)의 가운데에 허브가 있다.
+    //   허브(x14~17): 위쪽 = 라운지(x13~18, y9~13), 아래쪽 = 계단 앞 공간(y4~5)과 계단 두 개(y2~3). 플레이어는 계단 앞에서 시작해 라운지를 바라본다.
+    //   서쪽 팔(x0~13)과 동쪽 팔(x18~)은 막다른 길. 문은 북쪽 벽(y=9)과 남쪽 벽(y=5)에 있다.
+    //   3층: D337 = 동쪽 팔 남쪽 벽, 다른 강의실(잠김) = 동쪽 팔 북쪽 벽.
+    //   4층: 서쪽 팔에 D422·D423·D424·D432, 동쪽 팔에 사물함·포스터·잠긴 방.
+    const int HallY0 = 6, HallY1 = 8;          // 가로 복도의 아래·위 줄
+    const int NorthDoorY = 9, SouthDoorY = 5;  // 북쪽·남쪽 벽의 문 칸
+
+    static void BuildCorridor(Ctx c, PlayerController player, bool floor4)
     {
-        Rect(c, 0, 0, 27, 3, c.floor);                    // 복도
-        Rect(c, 2, 5, 10, 10, c.floor);                   // D422
-        Rect(c, 14, 5, 22, 10, c.floor);                  // D423
-        Rect(c, 5, 4, 6, 4, c.floor);                     // D422 문
-        Rect(c, 17, 4, 18, 4, c.floor);                   // D423 문
+        int eastEnd = floor4 ? 39 : 31;
+
+        Rect(c, 0, HallY0, 13, HallY1, c.floor);             // 서쪽 팔
+        Rect(c, 18, HallY0, eastEnd, HallY1, c.floor);       // 동쪽 팔
+        Rect(c, 14, 4, 17, 8, c.floor);                      // 허브 (계단 앞 + 복도 교차)
+        Rect(c, 13, 9, 18, 13, c.floor);                     // 라운지 (6칸 폭, 5칸 깊이)
+
         FinishWalls(c);
 
-        Sign(c, "D422", new Vector2(4.5f, 4.5f));
-        Sign(c, "D423", new Vector2(16.5f, 4.5f));
+        // 계단 두 개: 왼쪽은 이동, 오른쪽은 막혀 있음
+        if (floor4)
+        {
+            StairsSouth(c, "stairs_down_192x192", 14, 4, "F4_Down", "Floor3", "F3_Up");
+            BlockedStairs(c, "stairs_up_192x192", 16, 4);
+        }
+        else
+        {
+            StairsSouth(c, "stairs_up_192x192", 14, 4, "F3_Up", "Floor4", "F4_Down");
+            BlockedStairs(c, "stairs_down_192x192", 16, 4);
+        }
 
-        InformationData board = Info("Info_D422_Board"), cData = Info("Info_D422_C"), pack = Info("Info_Test_Backpack");
+        if (floor4)
+        {
+            // 라운지 (초록 소파 2x1 두 개, 안쪽 끝에 탁자·의자 줄, 정수기)
+            Sofa2(c, "Sofa_L", "sofa_green_192x96", 13, 11);
+            Sofa2(c, "Sofa_R", "sofa_green_192x96", 17, 11);
+            for (int x = 13; x <= 18; x++)
+                Obj(c, "LoungeCounter_" + x, "lounge_counter_96", Cell(x, 13), 5, true);
+            Tall(c, "WaterPurifier", "water_purifier_96", 18, 9);
 
-        // D422 (크림색 의자 실습실)
-        Info(c, "D422_Whiteboard", "whiteboard_288x192", new Vector2(6.5f, 12f), board, new Vector2Int(3, 2), "whiteboard_288x192_highlight");
-        Deco(c, "D422_Monitor", "wall_monitor_192x120", new Vector2(9f, 12f));
-        Obj(c, "D422_DeskSet", "desk_set_96", Cell(3, 7), 5, true, cData, "desk_set_96_highlight");
-        Obj(c, "D422_ChairA", "chair_back_96", Cell(3, 6), 5, true);
-        Obj(c, "D422_DeskB", "desk_96", Cell(6, 7), 5, true);
-        Obj(c, "D422_Laptop", "laptop_96", Cell(6, 7), 6, false, cData, "laptop_96_highlight");
-        Obj(c, "D422_ChairB", "chair_back_96", Cell(6, 6), 5, true);
-        Obj(c, "D422_DeskC", "desk_96", Cell(9, 7), 5, true);
-        Obj(c, "D422_ChairC", "chair_back_96", Cell(9, 6), 5, true);
-        Obj(c, "D422_Backpack", "backpack_96", Cell(10, 5), 5, true, pack, "backpack_96_highlight");
-        Obj(c, "D422_Locker", "lab_locker_96", Cell(2, 10), 5, true);
+            // 서쪽 팔: 남쪽 D422·D423·D424, 북쪽 D432
+            Door(c, "D422", 2, SouthDoorY, SouthDoorY, "F4_D422", "D422", "D422_Exit", Cell(2, HallY0), Vector2.up);
+            RoomSign(c, "D422", "room_sign_d422_48x96", 3, SouthDoorY);
+            Door(c, "D423", 6, SouthDoorY, SouthDoorY, "F4_D423", "D423", "D423_Exit", Cell(6, HallY0), Vector2.up);
+            RoomSign(c, "D423", "room_sign_d423_48x96", 7, SouthDoorY);
+            Door(c, "D424", 10, SouthDoorY, SouthDoorY, "F4_D424", "D424", "D424_Exit", Cell(10, HallY0), Vector2.up);
+            RoomSign(c, "D424", "room_sign_d424_48x96", 11, SouthDoorY);
+            Door(c, "D432", 8, NorthDoorY, NorthDoorY + 1f, "F4_D432", "D432", "D432_Exit", Cell(8, HallY1), Vector2.down);
+            RoomSign(c, "D432", "room_sign_d432_48x96", 9, NorthDoorY + 1.8f);
 
-        // D423 (초록 의자 실습실)
-        Deco(c, "D423_Whiteboard", "whiteboard_288x192", new Vector2(18.5f, 12f));
-        Obj(c, "D423_DeskA", "desk_96", Cell(15, 7), 5, true);
-        Obj(c, "D423_ChairA", "chair_back_green_96", Cell(15, 6), 5, true);
-        Obj(c, "D423_DeskB", "desk_96", Cell(18, 7), 5, true);
-        Obj(c, "D423_Book", "book_96", Cell(18, 7), 6, false, Info("Info_Capstone"), "book_96_highlight");
-        Obj(c, "D423_ChairB", "chair_back_green_96", Cell(18, 6), 5, true);
-        Obj(c, "D423_DeskC", "desk_96", Cell(21, 7), 5, true);
-        Obj(c, "D423_ChairC", "chair_back_green_96", Cell(21, 6), 5, true);
-        Obj(c, "D423_Locker", "lab_locker_96", Cell(14, 10), 5, true);
+            // 서쪽 팔 북쪽 벽: 게시판, 브로슈어 꽂이, 사물함(벽에 붙임)
+            Info(c, "Hall_Notice_Board", "notice_board_192x96", new Vector2(4f, NorthDoorY + 0.5f), Info("Info_D422_Board"), new Vector2Int(2, 1), "notice_board_192x96_highlight");
+            Tall(c, "BrochureRack", "brochure_rack_96", 6, HallY1);
+            foreach (int x in new[] { 10, 11, 12 })
+                Tall(c, "Locker_W" + x, "locker_wood_96", x, HallY1);
 
-        // 복도: 졸업작품 배너 1개 (벽에 붙여 세운 배너)
-        Banner(c, 9, 3, "Info_Banner_4F_1");
+            // 동쪽 팔: 잠긴 방, 사물함, 포스터 패널
+            LockedDoor(c, "D423", 22, NorthDoorY, NorthDoorY + 1f);
+            RoomSign(c, "D423b", "room_sign_d423_48x96", 23, NorthDoorY + 1.8f);
+            LockedDoor(c, "D423", 32, NorthDoorY, NorthDoorY + 1f);
+            RoomSign(c, "D423c", "room_sign_d423_48x96", 33, NorthDoorY + 1.8f);
+            LockedDoor(c, "D425", 24, SouthDoorY, SouthDoorY);
+            LockedDoor(c, "D426", 29, SouthDoorY, SouthDoorY);
+            LockedDoor(c, "D427", 36, SouthDoorY, SouthDoorY);
 
-        // 계단 (아래층으로)
-        Stairs(c, "stairs_down_192x192", 26, 2, "F4_Down", "Floor3", "F3_Up");
+            foreach (int x in new[] { 19, 20, 24, 25, 26, 27, 28 })
+                Tall(c, "Locker_E" + x, "locker_wood_96", x, HallY1);
 
-        player.transform.position = new Vector3(2.5f, 1.5f, 0f);
+            // 포스터 패널도 잘 보이도록 북쪽 벽 쪽에 붙인다 (문이 있는 칸은 비움)
+            foreach (int x in new[] { 34, 35, 37, 38 })
+                Poster(c, x, HallY1, null);
+            Poster(c, 36, HallY1, "Info_Banner_4F_1");
+
+            Make(c, "EndGlassDoor", "glass_door_96", new Vector2(39.5f, NorthDoorY + 0.5f), 5);
+        }
+        else
+        {
+            // 라운지 (파란 소파 2x1 두 개, 안쪽 끝에 탁자·의자 줄, 정수기)
+            Sofa2(c, "Sofa_L", "sofa_blue_192x96", 13, 11);
+            Sofa2(c, "Sofa_R", "sofa_blue_192x96", 17, 11);
+            for (int x = 13; x <= 18; x++)
+                Obj(c, "LoungeCounter_" + x, "lounge_counter_96", Cell(x, 13), 5, true);
+            Tall(c, "WaterPurifier", "water_purifier_96", 18, 9);
+            Tall(c, "BrochureRack", "brochure_rack_96", 12, HallY1);
+
+            // 동쪽 팔: 남쪽 D337, 북쪽 다른 강의실(잠김)
+            Door(c, "D337", 22, SouthDoorY, SouthDoorY, "F3_D337", "D337", "D337_Exit", Cell(22, HallY0), Vector2.up);
+            RoomSign(c, "D337", "room_sign_d337_48x96", 23, SouthDoorY);
+            LockedDoor(c, "강의실", 21, NorthDoorY, NorthDoorY + 1f);
+
+        }
+
+        // 플레이어: 계단 앞에서 시작 (라운지를 바라봄)
+        player.transform.position = new Vector3(15.5f, 5.5f, 0f);
     }
 
-    // ───────────── 3층: 복도 + D337 ─────────────
-    static void BuildFloor3(Ctx c, PlayerController player)
+    // 가로 2칸 소파: (x, y)는 왼쪽 칸. 두 칸을 막는다.
+    static void Sofa2(Ctx c, string name, string sprite, int x, int y)
     {
-        Rect(c, 0, 0, 27, 3, c.floor);                    // 복도
-        Rect(c, 3, 5, 14, 10, c.carpet);                  // D337
-        Rect(c, 8, 4, 9, 4, c.floor);                     // 문
+        Make(c, name, sprite, new Vector2(x + 1f, y + 0.5f), 5);
+        c.obstacle.SetTile(new Vector3Int(x, y, 0), c.blocker);
+        c.obstacle.SetTile(new Vector3Int(x + 1, y, 0), c.blocker);
+    }
+
+    // 허브 아래쪽의 계단(2x2칸, 벽 두 줄에 걸쳐 있음). x, y는 계단 앞 줄(y)의 왼쪽 칸이고, 이 줄에 들어서면 이동한다.
+    static void StairsSouth(Ctx c, string sprite, int x, int y, string id, string target, string targetId)
+    {
+        var go = Make(c, "Stairs_" + id, sprite, new Vector2(x + 1f, y - 1f), 4);
+        var p = go.AddComponent<StairPortal>();
+        p.portalId = id;
+        p.targetScene = target;
+        p.targetPortalId = targetId;
+        p.cellMin = new Vector2Int(x, y);
+        p.cellMax = new Vector2Int(x + 1, y);
+        p.spawnPosition = Cell(x + 1, y + 1);
+    }
+
+    // 쓸 수 없는 계단(장식): 앞 줄 두 칸을 막고, Z를 누르면 안내만 나온다.
+    static void BlockedStairs(Ctx c, string sprite, int x, int y)
+    {
+        Make(c, "Stairs_Blocked_" + x, sprite, new Vector2(x + 1f, y - 1f), 4);
+
+        for (int dx = 0; dx <= 1; dx++)
+        {
+            c.obstacle.SetTile(new Vector3Int(x + dx, y, 0), c.blocker);
+
+            var go = new GameObject("StairsBlocked_" + (x + dx));
+            go.transform.SetParent(c.root, false);
+            var d = go.AddComponent<LockedDoorInteractable>();
+            d.cell = new Vector2Int(x + dx, y);
+            d.roomName = "";
+            d.message = "이 계단은 막혀 있는 것 같다.";
+        }
+    }
+
+    // ───────────── 3층 D337 (교수 NPC가 있는 방) ─────────────
+    static void BuildRoomD337(Ctx c, PlayerController player)
+    {
+        Rect(c, 3, 1, 14, 8, c.carpet);
         FinishWalls(c);
 
-        Sign(c, "D337", new Vector2(7.5f, 4.5f));
+        Door(c, "Exit", 8, 0, 0f, "D337_Exit", "Floor3", "F3_D337", Cell(8, 1), Vector2.up);
 
-        Deco(c, "D337_Screen", "lab_screen_blue_192x120", new Vector2(9f, 12f));
-        Deco(c, "D337_Clock", "lab_clock_96", Cell(12, 12));
-        Obj(c, "D337_Podium", "lab_podium_96", Cell(11, 9), 5, true);
-        Obj(c, "D337_CabinetA", "lab_glass_cabinet_96", Cell(3, 10), 5, true);
-        Obj(c, "D337_CabinetB", "lab_glass_cabinet_96", Cell(4, 10), 5, true);
-        Obj(c, "D337_LockerA", "lab_locker_96", Cell(14, 10), 5, true);
-        Obj(c, "D337_LockerB", "lab_locker_96", Cell(14, 9), 5, true);
+        Deco(c, "D337_Screen", "lab_screen_blue_192x120", new Vector2(9f, 10f));
+        Deco(c, "D337_Clock", "lab_clock_96", Cell(12, 10));
+        Tall(c, "D337_Podium", "lab_podium_96x120", 11, 5);
+        Tall(c, "D337_CabinetA", "lab_glass_cabinet_96x144", 3, 6);
+        Tall(c, "D337_CabinetB", "lab_glass_cabinet_96x144", 4, 6);
+        Tall(c, "D337_LockerA", "lab_locker_96x144", 14, 6);
+        Tall(c, "D337_LockerB", "lab_locker_96x144", 13, 6);
 
         int[] xs = { 5, 8 };
         foreach (int x in xs)
         {
-            Obj(c, "D337_Desk" + x, "desk_96", Cell(x, 7), 5, true);
-            Obj(c, "D337_Chair" + x, "chair_back_black_96", Cell(x, 6), 5, true);
+            Obj(c, "D337_Desk" + x, "desk_96", Cell(x, 3), 5, true);
+            Obj(c, "D337_Chair" + x, "chair_back_black_96", Cell(x, 2), 5, true);
         }
 
         // 교탁 앞에 서 있는 교수 NPC (정면을 보고 서 있다)
-        Professor(c, Cell(11, 8));
-
-        // 계단 (위층으로)
-        Stairs(c, "stairs_up_192x192", 26, 2, "F3_Up", "Floor4", "F4_Down");
+        Professor(c, Cell(11, 4));
 
         player.transform.position = new Vector3(8.5f, 1.5f, 0f);
+    }
+
+    // ───────────── 4층 D422 (컴퓨터실 — 상호작용 정보 없음) ─────────────
+    static void BuildRoomD422(Ctx c, PlayerController player)
+    {
+        Rect(c, 2, 1, 12, 7, c.floor);
+        FinishWalls(c);
+
+        Door(c, "Exit", 7, 0, 0f, "D422_Exit", "Floor4", "F4_D422", Cell(7, 1), Vector2.up);
+
+        Deco(c, "D422_Whiteboard", "whiteboard_288x192", new Vector2(5f, 9f));
+        Deco(c, "D422_Monitor", "wall_monitor_192x120", new Vector2(10f, 9f));
+
+        // 모니터가 놓인 책상이 줄지어 있는 컴퓨터실 (실제 모습 참고, 장식만)
+        foreach (int y in new[] { 3, 5, 7 })
+            foreach (int x in new[] { 3, 4, 10, 11, 12 })
+            {
+                Obj(c, "D422_Desk_" + x + "_" + y, "desk_96", Cell(x, y), 5, true);
+                Obj(c, "D422_Pc_" + x + "_" + y, "laptop_96", Cell(x, y), 6, false);
+                Obj(c, "D422_Chair_" + x + "_" + y, "chair_back_96", Cell(x, y - 1), 5, true);
+            }
+
+        Tall(c, "D422_Locker", "lab_locker_96x144", 2, 7);
+
+        player.transform.position = new Vector3(7.5f, 1.5f, 0f);
+    }
+
+    // ───────────── 4층 D432 (세미나실 — 상호작용 정보 없음) ─────────────
+    static void BuildRoomD432(Ctx c, PlayerController player)
+    {
+        Rect(c, 2, 1, 12, 7, c.carpet);
+        FinishWalls(c);
+
+        Door(c, "Exit", 7, 0, 0f, "D432_Exit", "Floor4", "F4_D432", Cell(7, 1), Vector2.up);
+
+        Deco(c, "D432_Screen", "lab_screen_blue_192x120", new Vector2(7f, 9f));
+        Deco(c, "D432_Clock", "lab_clock_96", Cell(11, 9));
+        Tall(c, "D432_Podium", "lab_podium_96x120", 5, 7);
+        Tall(c, "D432_CabinetA", "lab_glass_cabinet_96x144", 2, 7);
+        Tall(c, "D432_CabinetB", "lab_glass_cabinet_96x144", 12, 7);
+
+        foreach (int y in new[] { 3, 5 })
+            foreach (int x in new[] { 4, 5, 9, 10 })
+            {
+                Obj(c, "D432_Desk_" + x + "_" + y, "desk_96", Cell(x, y), 5, true);
+                Obj(c, "D432_Chair_" + x + "_" + y, "chair_back_black_96", Cell(x, y - 1), 5, true);
+            }
+
+        player.transform.position = new Vector3(7.5f, 1.5f, 0f);
+    }
+
+    // ───────────── 4층 D423 (캡스톤디자인 자료 — 세 칸이 하나로 합쳐진 방) ─────────────
+    static void BuildRoomD423(Ctx c, PlayerController player)
+    {
+        Rect(c, 2, 1, 12, 7, c.floor);
+        FinishWalls(c);
+
+        Door(c, "Exit", 7, 0, 0f, "D423_Exit", "Floor4", "F4_D423", Cell(7, 1), Vector2.up);
+
+        Deco(c, "D423_Whiteboard", "whiteboard_288x192", new Vector2(5f, 9f));
+        Deco(c, "D423_Whiteboard2", "whiteboard_288x192", new Vector2(10f, 9f));
+
+        foreach (int y in new[] { 3, 5 })
+            foreach (int x in new[] { 3, 5, 9, 11 })
+            {
+                Obj(c, "D423_Desk_" + x + "_" + y, "desk_96", Cell(x, y), 5, true);
+                Obj(c, "D423_Chair_" + x + "_" + y, "chair_back_green_96", Cell(x, y - 1), 5, true);
+            }
+
+        Obj(c, "D423_Book", "book_96", Cell(5, 3), 6, false, Info("Info_Capstone"), "book_96_highlight");
+        Tall(c, "D423_Locker", "lab_locker_96x144", 2, 7);
+        Tall(c, "D423_LockerB", "lab_locker_96x144", 12, 7);
+
+        player.transform.position = new Vector3(7.5f, 1.5f, 0f);
+    }
+
+    // ───────────── 4층 D424 (컴퓨터 정보) ─────────────
+    static void BuildRoomD424(Ctx c, PlayerController player)
+    {
+        Rect(c, 2, 1, 10, 6, c.floor);
+        FinishWalls(c);
+
+        Door(c, "Exit", 5, 0, 0f, "D424_Exit", "Floor4", "F4_D424", Cell(5, 1), Vector2.up);
+
+        InformationData cData = Info("Info_D422_C");
+
+        Deco(c, "D424_Whiteboard", "whiteboard_288x192", new Vector2(6.5f, 8f));
+        Deco(c, "D424_Monitor", "wall_monitor_192x120", new Vector2(9f, 8f));
+        Obj(c, "D424_DeskSet", "desk_set_96", Cell(3, 3), 5, true, cData, "desk_set_96_highlight");
+        Obj(c, "D424_ChairA", "chair_back_96", Cell(3, 2), 5, true);
+        Obj(c, "D424_DeskB", "desk_96", Cell(6, 3), 5, true);
+        Obj(c, "D424_Laptop", "laptop_96", Cell(6, 3), 6, false, cData, "laptop_96_highlight");
+        Obj(c, "D424_ChairB", "chair_back_96", Cell(6, 2), 5, true);
+        Obj(c, "D424_DeskC", "desk_96", Cell(9, 3), 5, true);
+        Obj(c, "D424_ChairC", "chair_back_96", Cell(9, 2), 5, true);
+        Tall(c, "D424_Locker", "lab_locker_96x144", 2, 6);
+
+        player.transform.position = new Vector3(5.5f, 1.5f, 0f);
+    }
+
+    // 잠긴 문: 문 앞에서 Z를 누르면 "잠겨 있어요" 안내만 나온다.
+    static void LockedDoor(Ctx c, string name, int x, int y, float spriteY)
+    {
+        var go = Make(c, "Locked_" + name, "door_brown_96", new Vector2(x + 0.5f, spriteY), 5);
+        var d = go.AddComponent<LockedDoorInteractable>();
+        d.cell = new Vector2Int(x, y);
+        d.roomName = name;
+        d.message = "이 문은 잠겨 있는 것 같다.";
+        d.highlightSprite = Spr("door_brown_96_highlight");
+    }
+
+    // 문. (x, y)는 문이 있는 벽 칸이고, spriteY는 문 그림의 가운데 높이(2칸 높이 그림).
+    // 문 앞에서 Z를 누르면 이동하고, 이 문으로 도착하면 spawn 위치에서 arriveFacing 방향을 보고 선다.
+    static void Door(Ctx c, string name, int x, int y, float spriteY, string id, string target, string targetId,
+        Vector2 spawn, Vector2 arriveFacing)
+    {
+        var go = Make(c, "Door_" + name, "door_brown_96", new Vector2(x + 0.5f, spriteY), 5);
+        var d = go.AddComponent<DoorInteractable>();
+        d.portalId = id;
+        d.targetScene = target;
+        d.targetPortalId = targetId;
+        d.cell = new Vector2Int(x, y);
+        d.spawnPosition = spawn;
+        d.arriveFacing = arriveFacing;
+        d.highlightSprite = Spr("door_brown_96_highlight");
+    }
+
+    // 키가 큰 오브젝트(사물함 등): (x, y) 한 칸을 막고, 그림은 그 칸 아래쪽 가장자리에서 위로 솟는다.
+    static void Tall(Ctx c, string name, string sprite, int x, int y)
+    {
+        Sprite sp = Spr(sprite);
+        float h = sp != null ? sp.rect.height / 96f : 1f;
+        Make(c, name, sprite, new Vector2(x + 0.5f, y + h * 0.5f), 5);
+        c.obstacle.SetTile(new Vector3Int(x, y, 0), c.blocker);
+    }
+
+    // 문 옆 벽에 붙이는 호실 표지판 (그림만, 상호작용 없음). x는 문 칸, y는 표지판 그림의 가운데 높이.
+    static void RoomSign(Ctx c, string name, string sprite, int signX, float y)
+    {
+        Make(c, "Sign_" + name, sprite, new Vector2(signX + 0.5f, y), 5);
+    }
+
+    // 복도 바닥에 세워 둔 포스터 패널: (x, y) 한 칸만 막고, 그림은 위쪽 벽 쪽으로 2칸 높이로 걸친다.
+    // infoName이 null이면 장식(상호작용 없음)
+    static void Poster(Ctx c, int x, int y, string infoName)
+    {
+        var go = new GameObject("Poster_" + x);
+        go.transform.SetParent(c.root, false);
+        go.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+
+        var vis = new GameObject("Sprite");
+        vis.transform.SetParent(go.transform, false);
+        vis.transform.localPosition = new Vector3(0f, 0.5f, 0f);
+        var sr = vis.AddComponent<SpriteRenderer>();
+        sr.sprite = Spr("poster_panel_96x192");
+        sr.sortingOrder = 5;
+
+        c.obstacle.SetTile(new Vector3Int(x, y, 0), c.blocker);
+
+        if (infoName == null) return;
+
+        var info = go.AddComponent<InformationInteractable>();
+        info.data = Info(infoName);
+        info.size = Vector2Int.one;
+        info.spriteRenderer = sr;
+        info.highlightSprite = Spr("poster_panel_96x192_highlight");
     }
 
     // ───────────── 교수 NPC ─────────────
@@ -514,6 +772,23 @@ public static class MokwonFloorBuilder
         EditorUtility.SetDirty(d);
     }
 
+    // 컴퓨터 정보는 D424로 옮기고, 임시로 만들었던 테스트 가방 정보는 지운다.
+    static void UpdateInfoRooms()
+    {
+        foreach (string file in new[] { "Info_D422_C", "Info_D422_Board" })
+        {
+            var d = AssetDatabase.LoadAssetAtPath<InformationData>(DataFolder + "/" + file + ".asset");
+            if (d == null) continue;
+
+            if (file == "Info_D422_C") d.roomID = "D424";
+            if (d.title != null) d.title = d.title.Replace("D422", "D424");
+            if (d.description != null) d.description = d.description.Replace("D422", "D424");
+            EditorUtility.SetDirty(d);
+        }
+
+        AssetDatabase.DeleteAsset(DataFolder + "/Info_Test_Backpack.asset");
+    }
+
     // ───────────── 공통 헬퍼 ─────────────
 
     static void Rect(Ctx c, int x0, int y0, int x1, int y1, Tile tile)
@@ -537,6 +812,7 @@ public static class MokwonFloorBuilder
 
                 Tile t;
                 if (c.walk.Contains(new Vector2Int(x, y - 1))) t = c.wallBottom;
+                else if (c.walk.Contains(new Vector2Int(x, y + 1))) t = c.wallTop;   // 걷는 칸 아래쪽 벽: 윗면 선이 보이게
                 else if (y == MaxY) t = c.wallTop;
                 else t = c.wallMid;
 
@@ -711,7 +987,7 @@ public static class MokwonFloorBuilder
     static void RegisterBuildScenes()
     {
         var list = EditorBuildSettings.scenes.ToList();
-        foreach (string p in new[] { "Assets/Scenes/Floor4.unity", "Assets/Scenes/Floor3.unity" })
+        foreach (string p in new[] { "Assets/Scenes/Floor3.unity", "Assets/Scenes/D337.unity", "Assets/Scenes/Floor4.unity", "Assets/Scenes/D422.unity", "Assets/Scenes/D423.unity", "Assets/Scenes/D424.unity", "Assets/Scenes/D432.unity" })
         {
             if (!list.Any(s => s.path == p))
                 list.Add(new EditorBuildSettingsScene(p, true));

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,7 +32,7 @@ public class QuizController : MonoBehaviour
 
     [Header("끝난 뒤")]
     [Tooltip("퀴즈를 마치면 이 씬으로 돌아가 교수와 마지막 이야기를 나눈다.")]
-    [SerializeField] string returnScene = "Floor3";
+    [SerializeField] string returnScene = "D337";
 
     enum State { Asking, Result, Summary }
 

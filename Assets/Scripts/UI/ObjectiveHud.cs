@@ -86,7 +86,7 @@ public class ObjectiveHud : MonoBehaviour
         pm.SetStage(GameStage.ReturnToProfessor);
 
         if (announce)
-            ShowToast("4층의 정보를 모두 모았어요!\n3층의 교수님께 돌아가세요.");
+            ShowToast("4층의 정보를 모두 모은 것 같다.\n3층의 교수님께 돌아가 보자.");
     }
 
     void Refresh()

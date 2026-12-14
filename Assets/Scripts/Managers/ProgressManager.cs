@@ -11,7 +11,7 @@ public enum GameStage
     Epilogue            // 퀴즈를 마치고 교수에게 돌아와 마지막 이야기를 듣는 단계
 }
 
-// 이번 세션의 수집 현황을 관리한다. 씬이 바뀌어도 유지된다. (저장/이어하기는 이번 학기 범위 밖)
+// 수집 현황과 진행 단계를 관리한다. 씬이 바뀌어도 유지되며, SaveSystem이 자동 저장/이어하기에 사용한다.
 public class ProgressManager : MonoBehaviour
 {
     private static ProgressManager instance;
@@ -69,6 +69,46 @@ public class ProgressManager : MonoBehaviour
 
         instance = this;
         DontDestroyOnLoad(gameObject);
+
+        // 수집·진행 단계가 바뀔 때마다 자동 저장
+        OnCollected += _ => SaveSystem.Save();
+        OnStageChanged += _ => SaveSystem.Save();
+    }
+
+    // ---------- 이어하기 ----------
+    // 저장된 ID는 InformationData를 찾을 수 있을 때(수집 목록이 있는 장면에 들어왔을 때) 복원된다.
+    private readonly HashSet<string> pendingIds = new HashSet<string>();
+
+    public void RestoreForLoad(GameStage stage, IEnumerable<string> ids)
+    {
+        collected.Clear();
+        pendingIds.Clear();
+        if (ids != null)
+            foreach (string id in ids)
+                if (!string.IsNullOrEmpty(id)) pendingIds.Add(id);
+        Stage = stage;   // 이벤트 없이 바로 적용 (불러오는 중에는 저장하지 않는다)
+    }
+
+    // 아직 연결하지 못한 저장 ID를 데이터 목록에서 찾아 수집 현황으로 옮긴다.
+    public void ResolvePending(InformationData[] catalog)
+    {
+        if (pendingIds.Count == 0 || catalog == null)
+            return;
+
+        foreach (InformationData d in catalog)
+        {
+            if (d == null || string.IsNullOrEmpty(d.objectID))
+                continue;
+
+            if (pendingIds.Remove(d.objectID) && !collected.ContainsKey(d.objectID))
+                collected.Add(d.objectID, d);
+        }
+    }
+
+    public IEnumerable<string> GetCollectedIds()
+    {
+        foreach (string id in collected.Keys) yield return id;
+        foreach (string id in pendingIds) yield return id;
     }
 
     public bool IsCollected(InformationData data)
@@ -121,7 +161,10 @@ public class ProgressManager : MonoBehaviour
     public void ResetProgress()
     {
         collected.Clear();
+        pendingIds.Clear();
         Stage = GameStage.MeetProfessor;
+        CutsceneController.ResetPlayed();
+        SaveSystem.ForgetLocation();
     }
 
     public IEnumerable<InformationData> GetAllCollected()

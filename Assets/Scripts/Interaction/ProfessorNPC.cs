@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 // 교수 NPC. Z로 말을 걸면 진행 단계(GameStage)에 맞는 대사를 보여 준다.
@@ -94,6 +94,7 @@ public class ProfessorNPC : MonoBehaviour, IInteractable
 
     void ReturnToMainMenu()
     {
+        SaveSystem.Delete();   // 끝까지 마쳤으면 이어하기 기록을 지운다.
         ProgressManager.Instance.ResetProgress();
         SceneTransition.Load("MainMenu");
     }

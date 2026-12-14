@@ -6,38 +6,53 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/MainMenu.unity
+    path: Assets/Scenes/Menu/MainMenu.unity
     guid: 8717bf9643467334faa1756c4e4c43ba
   - enabled: 1
-    path: Assets/Scenes/NameEntry.unity
+    path: Assets/Scenes/Menu/NameEntry.unity
     guid: 7f71c10f8d18ae7409feb3458a76aec5
   - enabled: 1
-    path: Assets/Scenes/Intro.unity
+    path: Assets/Scenes/Cutscenes/Intro.unity
     guid: 50b75b4a16d0c774ab5a6e08315f8cad
   - enabled: 1
-    path: Assets/Scenes/Floor3.unity
-    guid: ef7e31e49e9b5234aae13f1e88d25476
+    path: Assets/Scenes/Outdoor/Plaza.unity
+    guid: 227c606f8dd10d940b6552ba85db2ed0
   - enabled: 1
-    path: Assets/Scenes/D337.unity
-    guid: 10c156208fd0fa848a8fbb510f1e9f66
+    path: Assets/Scenes/Floor3/Floor3.unity
+    guid: 0080f6d1afca58c46ad8797cbf30cd51
   - enabled: 1
-    path: Assets/Scenes/Floor4.unity
-    guid: 29472df72bfbb8e45b5d1b236a310333
+    path: Assets/Scenes/Floor3/D337.unity
+    guid: 27c365a37cb18e543af177641bfeed56
   - enabled: 1
-    path: Assets/Scenes/D422.unity
-    guid: 6650f23845298154d959ef5ed4262511
+    path: Assets/Scenes/Floor4/Floor4.unity
+    guid: 131716f26b180804f944c79891fd9485
   - enabled: 1
-    path: Assets/Scenes/D423.unity
-    guid: 07809caeb4e82f544a6e29c4e6262a64
+    path: Assets/Scenes/Floor4/D422.unity
+    guid: a8f1598e0a0a4684fb9eeda7dff467d1
   - enabled: 1
-    path: Assets/Scenes/D424.unity
-    guid: b895061dd8336004398b17000d96fd27
+    path: Assets/Scenes/Floor4/D423.unity
+    guid: f15f8af09753f7647aa1fe2a67342515
   - enabled: 1
-    path: Assets/Scenes/D432.unity
-    guid: aaf14aa2dfc09af4c9b21c33417776f4
+    path: Assets/Scenes/Floor4/D432.unity
+    guid: 2e8d2c3ce05d11a42962c137474b17ed
   - enabled: 1
-    path: Assets/Scenes/Quiz.unity
+    path: Assets/Scenes/Quiz/Quiz.unity
     guid: b3db30b9bce93234fb5e20d70f059591
+  - enabled: 1
+    path: Assets/Scenes/Floor4/Floor4E.unity
+    guid: 4880796840449a84fa624068d2b1d6a4
+  - enabled: 1
+    path: Assets/Scenes/Floor4/Floor4W.unity
+    guid: 2e41d9af67e618047823f2721d5eb902
+  - enabled: 1
+    path: Assets/Scenes/Floor3/Floor3E.unity
+    guid: d2872275f9c10174b8a7594b4eb3c363
+  - enabled: 1
+    path: Assets/Scenes/Floor3/Floor3W.unity
+    guid: 27068ff486287964bb49068fa9676274
+  - enabled: 1
+    path: Assets/Scenes/Cutscenes/StairsCutscene.unity
+    guid: 3ebedf8175c5aef44bd50942410b933f
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

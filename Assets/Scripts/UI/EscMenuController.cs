@@ -100,6 +100,9 @@ public class EscMenuController : MonoBehaviour
 
     void Awake()
     {
+        // 이어하기로 불러온 수집 기록을 실제 데이터와 연결한다.
+        ProgressManager.Instance.ResolvePending(allInformation);
+
         var canvas = GetComponent<Canvas>();
         if (canvas == null) canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -174,6 +177,7 @@ public class EscMenuController : MonoBehaviour
     void ReturnToTitle()
     {
         Close();
+        SaveSystem.Save();   // 처음 화면으로 나가도 '이어하기'로 이 자리에서 다시 시작할 수 있다.
         ProgressManager.Instance.ResetProgress();
         SceneTransition.Load(titleSceneName);
     }
@@ -405,14 +409,13 @@ public class EscMenuController : MonoBehaviour
             detailTitle.text = cur.title;
             detailMeta.text = BuildMeta(cur);
             detailBody.text = cur.description;
-            if (cur.icon != null) { detailIcon.sprite = cur.icon; detailIcon.enabled = true; }
         }
         else
         {
             detailTitle.text = "? ? ?";
             detailMeta.text = "";
             detailBody.text = "아직 수집하지 못한 정보예요.\n" +
-                              (string.IsNullOrEmpty(cur.roomID) ? "" : "힌트 : " + cur.roomID + "호를 살펴보세요.");
+                              (string.IsNullOrEmpty(cur.roomID) ? "" : (cur.roomID == "복도" ? "힌트 : 복도를 살펴보세요." : "힌트 : " + cur.roomID + "호를 살펴보세요."));
         }
     }
 
@@ -602,16 +605,17 @@ public class EscMenuController : MonoBehaviour
         var detail = Box("Detail", page, new Vector2(212, -5), new Vector2(514, 498));
         Slice(detail, panelPreview);
 
-        var ic = Box("Icon", detail, new Vector2(0, 168), new Vector2(100, 100));
+        var ic = Box("Icon", detail, new Vector2(0, 166), new Vector2(90, 90));
         detailIcon = ic.gameObject.AddComponent<Image>();
         detailIcon.preserveAspect = true; detailIcon.raycastTarget = false; detailIcon.enabled = false;
 
-        var t1 = Box("Title", detail, new Vector2(0, 80), new Vector2(420, 84));
+        var t1 = Box("Title", detail, new Vector2(0, 80), new Vector2(420, 64));
         detailTitle = Label(t1, "", 48, Dark, TextAlignmentOptions.Center);
         Fit(detailTitle, 28, 48, false);   // 긴 제목은 두 줄까지, 글자 크기 자동 축소
-        var t2 = Box("Meta", detail, new Vector2(0, 26), new Vector2(420, 40));
-        detailMeta = Label(t2, "", 32, Soft, TextAlignmentOptions.Center);
-        var t3 = Box("Body", detail, new Vector2(0, -92), new Vector2(420, 230));
+        var t2 = Box("Meta", detail, new Vector2(0, 28), new Vector2(420, 34));
+        detailMeta = Label(t2, "", 28, Soft, TextAlignmentOptions.Center);
+        Fit(detailMeta, 18, 28, true);
+        var t3 = Box("Body", detail, new Vector2(0, -88), new Vector2(420, 210));
         detailBody = Label(t3, "", 32, Dark, TextAlignmentOptions.TopLeft);
         Fit(detailBody, 22, 32, false);    // 긴 설명은 글자 크기를 줄여 맞춘다
     }
@@ -661,7 +665,7 @@ public class EscMenuController : MonoBehaviour
         string[,] rows =
         {
             { "방향키",   "캐릭터 이동",     "(상하좌우로 이동)" },
-            { "Z / Ctrl", "상호작용 · 확인", "(오브젝트 조사, 선택 확인)" },
+            { "Z / Ctrl", "상호작용 · 확인", "(대화, 오브젝트 조사, 선택 확인)" },
             { "X",        "닫기 · 뒤로",     "(정보창과 메뉴에서 뒤로 가기)" },
             { "ESC",      "메뉴 열기 · 닫기", "(프로필, 수집 목록 확인)" },
         };
@@ -685,7 +689,7 @@ public class EscMenuController : MonoBehaviour
         var m = Box("Message", page, new Vector2(0, 130), new Vector2(900, 70));
         Label(m, "처음 화면으로 돌아갈까요?", 48, Dark, TextAlignmentOptions.Center);
         var s = Box("Sub", page, new Vector2(0, 50), new Vector2(900, 90));
-        Label(s, "저장 기능이 없어서 지금까지 모은 정보가 사라져요.", 32, Soft, TextAlignmentOptions.Center);
+        Label(s, "지금 위치가 저장돼서 메인 화면의 이어하기로 다시 시작할 수 있어요.", 32, Soft, TextAlignmentOptions.Center);
 
         var cancel = Box("Cancel", page, new Vector2(-190, -90), new Vector2(340, 96));
         confirmCancelBg = cancel.gameObject.AddComponent<Image>();

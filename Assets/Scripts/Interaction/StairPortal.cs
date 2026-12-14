@@ -30,6 +30,9 @@ public class StairPortal : MonoBehaviour
     [Header("이 포탈로 도착했을 때 플레이어 위치 (월드 좌표)")]
     public Vector2 spawnPosition;
 
+    [Header("도착했을 때 플레이어가 바라볼 방향 (0이면 그대로)")]
+    public Vector2 arriveFacing = Vector2.zero;
+
     private PlayerController player;
 
     private void Start()
@@ -43,6 +46,7 @@ public class StairPortal : MonoBehaviour
 
         Vector3 pos = new Vector3(spawnPosition.x, spawnPosition.y, player.transform.position.z);
         player.transform.position = pos;
+        if (arriveFacing != Vector2.zero) player.SetFacing(arriveFacing);
 
         // 카메라가 먼 거리를 미끄러지지 않도록 바로 맞춘다
         CameraFollow cam = FindAnyObjectByType<CameraFollow>();

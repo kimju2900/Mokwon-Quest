@@ -44,6 +44,8 @@ public class InformationPanel : MonoBehaviour
         if (collectionIcon != null)
             defaultCompleteIcon = collectionIcon.sprite;
 
+        HideObjectIcon();
+
         if (collectButton != null)
             collectButton.onClick.AddListener(OnCollectPressed);
 
@@ -54,6 +56,35 @@ public class InformationPanel : MonoBehaviour
             confirmButton.onClick.AddListener(CloseAll);
 
         SetWindows(false, false);
+    }
+
+    // 오브젝트 그림(아이콘)은 쓰지 않는다. 왼쪽 미리보기 칸과 종류 글자를 숨기고 글 영역을 가운데로 넓힌다.
+    private void HideObjectIcon()
+    {
+        if (objectImage != null)
+        {
+            objectImage.enabled = false;
+            Transform frame = objectImage.transform.parent;
+            if (frame != null && frame != transform) frame.gameObject.SetActive(false);
+            else objectImage.gameObject.SetActive(false);
+        }
+        if (objectTypeText != null) objectTypeText.gameObject.SetActive(false);
+        Widen(titleText, 0f, 1100f);
+        Widen(categoryText, 0f, 1100f);
+        if (descriptionText != null && descriptionText.transform.parent != null)
+            Widen(descriptionText.transform.parent as RectTransform, 0f, 1100f);
+    }
+
+    private static void Widen(TMP_Text t, float x, float w)
+    {
+        if (t != null) Widen(t.rectTransform, x, w);
+    }
+
+    private static void Widen(RectTransform rt, float x, float w)
+    {
+        if (rt == null) return;
+        Vector2 pos = rt.anchoredPosition; pos.x = x; rt.anchoredPosition = pos;
+        Vector2 size = rt.sizeDelta; size.x = w; rt.sizeDelta = size;
     }
 
     private void OnDestroy()
@@ -106,11 +137,6 @@ public class InformationPanel : MonoBehaviour
         if (objectTypeText != null)
             objectTypeText.text = data.objectType;
 
-        if (objectImage != null)
-        {
-            objectImage.sprite = data.icon;
-            objectImage.enabled = data.icon != null;
-        }
 
         bool alreadyCollected = ProgressManager.Instance.IsCollected(data);
 
@@ -141,8 +167,8 @@ public class InformationPanel : MonoBehaviour
 
         if (collectionIcon != null)
         {
-            collectionIcon.sprite =
-                current.icon != null ? current.icon : defaultCompleteIcon;
+            // 오브젝트별 아이콘은 쓰지 않고 항상 기본 체크 아이콘을 보여 준다.
+            collectionIcon.sprite = defaultCompleteIcon;
         }
 
         if (completeMessageText != null)

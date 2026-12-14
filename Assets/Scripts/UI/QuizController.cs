@@ -12,7 +12,7 @@ public class QuizQuestion
 }
 
 // OX 퀴즈 화면. 문제 → (←→로 O/X 선택, Z 확인) → 정답·해설 → 다음 문제 … → 결과 → 3층 교수님께 돌아가 마지막 이야기.
-// 문제 내용은 Inspector의 Questions 목록에서 바꾼다. (지금 들어 있는 문제는 임시 내용)
+// 문제 내용은 Inspector의 Questions 목록에서 바꾼다.
 public class QuizController : MonoBehaviour
 {
     [SerializeField] QuizQuestion[] questions;

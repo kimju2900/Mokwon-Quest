@@ -18,6 +18,10 @@ public class CutsceneStep
 
     [Header("대사")]
     public DialogueLine[] lines;
+
+    [Header("대사가 끝난 뒤 점점 큰 도트로 바뀌는 전환 (선택)")]
+    public Sprite[] pixelFrames;
+    [Min(0.05f)] public float pixelFrameTime = 0.18f;
 }
 
 // 이미지 + 대화창으로 이루어진 컷씬. 단계가 끝나면 nextScene으로 페이드 전환한다.
@@ -31,6 +35,23 @@ public class CutsceneController : MonoBehaviour
     [SerializeField] CanvasGroup stepFade;      // 단계 사이 암전용 (검은 이미지)
     [SerializeField] float stepFadeTime = 0.45f;
 
+    [Header("한 번만 보여 줄 컷씬이면 이름을 적는다 (두 번째부터는 건너뛰고 바로 다음 씬으로)")]
+    [SerializeField] string onceKey = "";
+
+    static readonly System.Collections.Generic.HashSet<string> played = new System.Collections.Generic.HashSet<string>();
+
+    // 새 게임을 시작할 때 "이미 봤음" 기록을 지운다
+    public static void ResetPlayed()
+    {
+        played.Clear();
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetState()
+    {
+        played.Clear();
+    }
+
     bool dialogueDone;
 
     IEnumerator Start()
@@ -39,6 +60,16 @@ public class CutsceneController : MonoBehaviour
 
         if (stepFade != null) stepFade.alpha = 1f;
         while (SceneTransition.IsBusy) yield return null;
+
+        if (!string.IsNullOrEmpty(onceKey))
+        {
+            if (played.Contains(onceKey))
+            {
+                SceneTransition.Load(nextScene);
+                yield break;
+            }
+            played.Add(onceKey);
+        }
 
         for (int i = 0; i < steps.Length; i++)
         {
@@ -54,6 +85,16 @@ public class CutsceneController : MonoBehaviour
             while (!dialogueDone) yield return null;
 
             StopCoroutine(pan);
+
+            if (step.pixelFrames != null)
+            {
+                foreach (Sprite f in step.pixelFrames)
+                {
+                    if (f == null) continue;
+                    backgroundImage.sprite = f;
+                    yield return new WaitForSecondsRealtime(step.pixelFrameTime);
+                }
+            }
 
             if (i < steps.Length - 1)
                 yield return Fade(0f, 1f);

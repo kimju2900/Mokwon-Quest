@@ -49,8 +49,12 @@ public class PlayerController : MonoBehaviour
     // 컷씬·위치 이동 직후 바라보는 방향을 정할 때 쓴다.
     public void SetFacing(Vector2 direction)
     {
-        if (direction != Vector2.zero)
-            facingDirection = direction;
+        if (direction == Vector2.zero) return;
+        facingDirection = direction;
+
+        // 이미 시작된 뒤(애니메이션이 처음 방향으로 재생 중)라면 바뀐 방향을 화면에도 바로 반영한다.
+        if (!isMoving && animator != null && enabled)
+            PlayIdle();
     }
 
     public bool IsMoving => isMoving;

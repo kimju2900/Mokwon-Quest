@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c899b25f61154d45849d129aa34491b, type: 3}
+  m_Name: Info_D422_Board
+  m_EditorClassIdentifier: Assembly-CSharp::InformationData
+  objectID: D422_Board
+  roomID: "\uBCF5\uB3C4"
+  floor: 4
+  objectType: "\uAC8C\uC2DC\uD310"
+  title: "\uCEF4\uD4E8\uD130\uC735\uD569\uD559\uBD80 \uC18C\uAC1C"
+  description: "\uAC8C\uC2DC\uD310\uC5D0 \uD559\uBD80 \uC18C\uAC1C\uAC00 \uBD99\uC5B4 \uC788\uB2E4. \uCEF4\uD4E8\uD130\uC735\uD569\uD559\uBD80\uB294 \uCEF4\uD4E8\uD130\uACF5\uD559\uC744 \uBC14\uD0D5\uC73C\uB85C \uC5EC\uB7EC \uBD84\uC57C\uB97C \uC735\uD569\uD558\uB294 \uC778\uC7AC\uB97C \uAE30\uB978\uB2E4. \uD558\uB4DC\uC6E8\uC5B4\xB7\uD1B5\uC2E0, \uC751\uC6A9SW\xB7\uC6F9, \uC2E4\uAC10\uCF58\uD150\uCE20, \uB370\uC774\uD130\xB7\uC815\uBCF4\uBCF4\uD638 \uBD84\uC57C\uC758 \uC804\uBB38\uAC00\uAC00 \uBAA9\uD45C\uB2E4."
+  category: "\uD559\uBD80 \uC18C\uAC1C"
+  icon: {fileID: 21300000, guid: 4b646f60324e9004e95e8d142b5b06d8, type: 3}
+  isRequired: 1

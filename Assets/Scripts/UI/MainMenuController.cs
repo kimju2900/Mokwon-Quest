@@ -6,7 +6,8 @@ public class MainMenuController : MonoBehaviour
 {
     // 게임 시작 → 이름 입력 화면 → 컷씬(Intro) → 4층. (씬 이름은 Mokwon > 9 메뉴가 만든다)
     const string StartSceneName = "NameEntry";
-    [SerializeField] GameObject[] selectionOverlays;   // 0:게임 시작 1:조작 방식 2:게임 종료
+    [SerializeField] GameObject[] selectionOverlays;   // 0:게임 시작 1:이어하기 2:조작 방식 3:게임 종료
+    [SerializeField] CanvasGroup continueGroup;        // 저장이 없으면 흐리게 표시
     [SerializeField] GameObject controlsPanel;
 
     int index;
@@ -16,6 +17,7 @@ public class MainMenuController : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1f;
+        if (continueGroup != null) continueGroup.alpha = SaveSystem.Exists ? 1f : 0.4f;
         ShowControls(false);
         SetIndex(0);
     }
@@ -33,18 +35,34 @@ public class MainMenuController : MonoBehaviour
         }
 
         if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W))
-            SetIndex((index + selectionOverlays.Length - 1) % selectionOverlays.Length);
+            SetIndex(NextEnabled(-1));
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S))
-            SetIndex((index + 1) % selectionOverlays.Length);
+            SetIndex(NextEnabled(1));
 
         if (Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.Return)
             || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space))
             Activate(index);
     }
 
+    const int ContinueIndex = 1;
+
+    bool IsEnabled(int i) { return i != ContinueIndex || SaveSystem.Exists; }
+
+    int NextEnabled(int step)
+    {
+        int n = selectionOverlays.Length;
+        int i = index;
+        for (int k = 0; k < n; k++)
+        {
+            i = (i + step + n) % n;
+            if (IsEnabled(i)) return i;
+        }
+        return index;
+    }
+
     public void Hover(int i)
     {
-        if (!inControls) SetIndex(i);
+        if (!inControls && IsEnabled(i)) SetIndex(i);
     }
 
     public void Activate(int i)
@@ -53,8 +71,9 @@ public class MainMenuController : MonoBehaviour
         switch (i)
         {
             case 0: StartGame(); break;
-            case 1: ShowControls(true); break;
-            case 2: QuitGame(); break;
+            case 1: ContinueGame(); break;
+            case 2: ShowControls(true); break;
+            case 3: QuitGame(); break;
         }
     }
 
@@ -77,6 +96,12 @@ public class MainMenuController : MonoBehaviour
     void StartGame()
     {
         SceneTransition.Load(StartSceneName);   // 공통 페이드 전환(Build Settings 확인 포함)
+    }
+
+    void ContinueGame()
+    {
+        if (!SaveSystem.TryLoad(out string scene)) return;   // 저장이 없거나 읽을 수 없으면 아무 일도 하지 않는다.
+        SceneTransition.Load(scene);
     }
 
     void QuitGame()

@@ -98,7 +98,7 @@ public class ObjectiveHud : MonoBehaviour
         switch (pm.Stage)
         {
             case GameStage.MeetProfessor:
-                text = "3층 강의실에서 교수님 만나기";
+                text = "3층 오른쪽 복도의 D337호에서 교수님 만나기";
                 break;
             case GameStage.CollectInfo:
                 text = $"4층에서 정보 찾기  ({CollectedCount()}/{Total()})";

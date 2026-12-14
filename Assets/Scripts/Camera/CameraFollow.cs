@@ -20,7 +20,7 @@ public class CameraFollow : MonoBehaviour
     private float cameraZ;
     private Camera cam;
 
-    // 화면이 배경 그림 밖을 비추지 않도록 카메라 중심을 제한한다
+    // 카메라 중심 제한
     private Vector3 Clamp(Vector3 p)
     {
         if (!useBounds) return p;
@@ -71,7 +71,7 @@ public class CameraFollow : MonoBehaviour
             cameraZ
         ));
 
-        // 프레임 속도에 영향을 적게 받는 부드러운 추적
+        // 카메라 추적
         float t = 1f - Mathf.Exp(-smoothSpeed * Time.deltaTime);
 
         transform.position = Vector3.Lerp(
